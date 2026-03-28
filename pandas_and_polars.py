@@ -1,22 +1,36 @@
+import io
+from pathlib import Path
+
 import pandas as pd
 import polars as pl
 
-csv_path = ""
 
-df = pd.read_csv(csv_path)
-
-reduced_columns_df = df[["column_a", "column_b"]]
-filtered_df = df[df["column_a"] > 0.5]
-filtered_df = df[df["column_a"].str.startswith("a")]
+csv_path = "data.csv"
+_path = Path(csv_path)
 
 
-dfs = []
-grouped_dfs = df.groupby(["column_a", "column_b"])
-for (column_a, column_b), group_df in grouped_dfs:
-    dfs.append(grouped_dfs)
+# --- pandas read / slice / filter ---
+df = pd.read_csv(csv_path) if _path.exists() else pd.DataFrame({"column_a": [0.6, 0.2], "column_b": ["ax", "by"]})
+reduced = df[["column_a", "column_b"]]
+filtered = df[df["column_a"] > 0.5]
+str_filtered = df[df["column_b"].astype(str).str.startswith("a")]
+unique_vals = df["column_a"].unique().tolist()
 
-concat_df = pd.concat(dfs, ignore_index=True)
-unique_values = df["column_a"].unique().tolist()
-print(unique_values)
 
-df.to_csv(csv_path, index=False)
+# --- groupby + concat ---
+dfs: list[pd.DataFrame] = []
+for _key, group_df in df.groupby(["column_a"], dropna=False):
+    dfs.append(group_df)
+concat_df = pd.concat(dfs, ignore_index=True) if dfs else df
+
+
+# --- polars ---
+lf = pl.scan_csv(csv_path) if _path.exists() else pl.LazyFrame({"column_a": [0.6, 0.2], "column_b": ["ax", "by"]})
+pl_df = lf.collect()
+pl_filt = pl_df.filter(pl.col("column_a") > 0.5)
+
+
+# --- to_csv in memory ---
+buf = io.StringIO()
+df.to_csv(buf, index=False)
+csv_str = buf.getvalue()

@@ -1,26 +1,59 @@
 import abc
+from dataclasses import dataclass
+from enum import Enum
+from typing import Protocol
 
 
-class AMetaClass(abc.ABCMeta):
-    def __init__(self):
-        self.some_public_attribute = 0
-        self._some_protected_attribute = 1
-        pass
-
+# --- ABC (inherit + implement) ---
+class Animal(abc.ABC):
     @abc.abstractmethod
-    def some_abstract_function(self, argument:int):
-        pass
+    def speak(self) -> str:
+        raise NotImplementedError
 
-    @classmethod
-    def some_class_function(argument:int):
-        return argument
-    
 
-class InheritedClass(AMetaClass):
-    def __init__(self):
-        pass 
+class Dog(Animal):
+    def speak(self) -> str:
+        return "woof"
 
-    def some_abstract_function(self, argument:int):
-        pass
 
-    
+# --- Protocol (structural) ---
+class Drawable(Protocol):
+    def draw(self) -> None: ...
+
+
+# --- dataclass ---
+@dataclass(frozen=True)
+class Point:
+    x: float
+    y: float
+
+
+# --- Enum ---
+class Color(Enum):
+    RED = 1
+    GREEN = 2
+
+
+# --- property ---
+class C:
+    def __init__(self) -> None:
+        self._x: int = 0
+
+    @property
+    def x(self) -> int:
+        return self._x
+
+    @x.setter
+    def x(self, v: int) -> None:
+        self._x = v
+
+
+# --- custom ABC metaclass (rare) ---
+class PluginMeta(abc.ABCMeta):
+    pass
+
+
+class BasePlugin(metaclass=PluginMeta):
+    @abc.abstractmethod
+    def run(self) -> None:
+        raise NotImplementedError
