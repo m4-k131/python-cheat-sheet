@@ -30,4 +30,4 @@ def create_item(item: Item, db: Annotated[str, Depends(get_db)]) -> Item:
     return item
 
 
-# uvicorn module:app --reload
+# PYTHONPATH=src uvicorn fastapi_.app:app --reload

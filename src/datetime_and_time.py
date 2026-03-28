@@ -27,5 +27,6 @@ ts = time.time()
 dt_from_ts = datetime.fromtimestamp(ts, tz=timezone.utc)
 
 
-# --- sleep ---
-time.sleep(0.1)
+# --- sleep (call explicitly; not at import) ---
+if __name__ == "__main__":
+    time.sleep(0.1)
